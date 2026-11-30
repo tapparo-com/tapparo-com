@@ -114,7 +114,11 @@ export type PageSection =
   | Section<"sectionLargeText", { text?: string | null }>
   | Section<
       "sectionGallery",
-      { images?: KeyedContentImage[] | null; caption?: string | null }
+      {
+        images?: KeyedContentImage[] | null;
+        caption?: string | null;
+        photoCredit?: TextBlock[] | null;
+      }
     >
   | Section<
       "sectionStories",
