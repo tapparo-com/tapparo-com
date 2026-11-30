@@ -1,5 +1,5 @@
 import type { ContactSettings, NavigationSettings } from "@/lib/content";
-import { pathForSlug } from "@/lib/urls";
+import { pathForSlug, validateBotPageRoute } from "@/lib/urls";
 import { SanityLogo } from "@/components/ui/SanityLogo";
 import { TransitionLink } from "@/components/ui/TransitionLink";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
@@ -16,7 +16,9 @@ type FooterProps = {
 };
 
 export function Footer({ settings, footerNav }: FooterProps) {
-  const pageLinks = (footerNav?.pageLinks || []).filter((link) => link.slug);
+  const pageLinks = (footerNav?.pageLinks || []).filter((link) =>
+    link.isBotPage ? validateBotPageRoute(link.slug) === true : !!link.slug,
+  );
   const socialLinks = footerNav?.socialLinks || [];
   const name = settings?.restaurantName || "Tapparo";
   const hasContact =
@@ -81,14 +83,20 @@ export function Footer({ settings, footerNav }: FooterProps) {
               {pageLinks.length > 0 && (
                 <div className="flex max-w-full flex-col items-start [&:last-child:not(:only-child)]:justify-self-end max-[1024px]:[&:last-child:not(:only-child)]:justify-self-start [&:only-of-type]:col-[1_/_-1]">
                   <h2>Entdecken</h2>
-                  {pageLinks.map((item) => (
-                    <TransitionLink
-                      key={item._key}
-                      href={pathForSlug(item.slug)}
-                    >
-                      {item.label}
-                    </TransitionLink>
-                  ))}
+                  {pageLinks.map((item) =>
+                    item.isBotPage ? (
+                      <a key={item._key} href={item.slug}>
+                        {item.label}
+                      </a>
+                    ) : (
+                      <TransitionLink
+                        key={item._key}
+                        href={pathForSlug(item.slug)}
+                      >
+                        {item.label}
+                      </TransitionLink>
+                    ),
+                  )}
                 </div>
               )}
               {socialLinks.length > 0 && (

@@ -2,53 +2,63 @@ import { defineType, defineField, defineArrayMember } from "sanity";
 import { MenuIcon, ComposeIcon } from "@sanity/icons";
 
 // Shared page link type
-const navPageLink = defineArrayMember({
-  type: "object",
-  name: "navPageLink",
-  title: "Page Link",
-  fields: [
-    defineField({
-      name: "label",
-      title: "Label",
-      type: "string",
-      description: "Display text, e.g. 'Home', 'Menu', 'Stories'.",
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: "page",
-      title: "Page",
-      type: "reference",
-      description: "Select an internal page, story, or legal page.",
-      to: [
-        { type: "page" },
-        { type: "post" },
-        { type: "legalPage" },
-        { type: "menuPage" },
-        { type: "storiesPage" },
-      ],
-      validation: (rule) => rule.required(),
-    }),
-  ],
-  preview: {
-    select: {
-      title: "label",
-      slug: "page.slug.current",
-      pageType: "page._type",
+const navPageLink = (includeBotPages = false) =>
+  defineArrayMember({
+    type: "object",
+    name: "navPageLink",
+    title: "Page Link",
+    fields: [
+      defineField({
+        name: "label",
+        title: "Label",
+        type: "string",
+        description: "Display text, e.g. 'Home', 'Menu', 'Stories'.",
+        validation: (rule) => rule.required(),
+      }),
+      defineField({
+        name: "page",
+        title: "Page",
+        type: "reference",
+        description: includeBotPages
+          ? "Choose the page this link should open. You can also choose a Bot Page, such as llms.txt. Make sure the selected page is published."
+          : "Select an internal page, story, or legal page.",
+        to: [
+          { type: "page" },
+          { type: "post" },
+          { type: "legalPage" },
+          { type: "menuPage" },
+          { type: "storiesPage" },
+          ...(includeBotPages ? [{ type: "settingsLlms" }] : []),
+        ],
+        validation: (rule) => rule.required(),
+      }),
+    ],
+    preview: {
+      select: {
+        title: "label",
+        slug: "page.slug.current",
+        pageType: "page._type",
+        route: "page.route",
+      },
+      prepare({ title, slug, pageType, route }) {
+        const resolvedSlug =
+          pageType === "menuPage"
+            ? "menu"
+            : pageType === "storiesPage"
+              ? "stories"
+              : slug;
+        return {
+          title: title || "Page Link",
+          subtitle:
+            pageType === "settingsLlms"
+              ? route || "Add a web address to the Bot Page"
+              : resolvedSlug
+                ? `/${resolvedSlug}`
+                : "No page selected",
+        };
+      },
     },
-    prepare({ title, slug, pageType }) {
-      const resolvedSlug =
-        pageType === "menuPage"
-          ? "menu"
-          : pageType === "storiesPage"
-            ? "stories"
-            : slug;
-      return {
-        title: title || "Page Link",
-        subtitle: resolvedSlug ? `/${resolvedSlug}` : "No page selected",
-      };
-    },
-  },
-});
+  });
 
 export const navigationHeader = defineType({
   name: "navigationHeader",
@@ -62,7 +72,7 @@ export const navigationHeader = defineType({
       type: "array",
       description:
         "Page links in the navigation overlay. Drag to reorder. The site inserts 'Jetzt bestellen' immediately after Home (or first if Home is absent), linking via /order to Degaso. Its label and destination are fixed and are not edited in this list.",
-      of: [navPageLink],
+      of: [navPageLink()],
     }),
     defineField({
       name: "socialLinks",
@@ -104,8 +114,8 @@ export const navigationFooter = defineType({
       title: "Pages",
       type: "array",
       description:
-        "Links in the footer's 'Entdecken' group. Drag to reorder. Opening hours and contact details come from Site Settings; group headings, column layout, wordmark and 'nach oben' action are fixed by the site.",
-      of: [navPageLink],
+        "Choose the links shown under 'Entdecken' at the bottom of the website. Bot Pages from Site Settings only appear here if you add them. Give each link a label and drag to change the order. Edit opening hours and contact details in Site Settings.",
+      of: [navPageLink(true)],
     }),
     defineField({
       name: "socialLinks",

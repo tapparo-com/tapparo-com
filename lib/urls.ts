@@ -13,6 +13,8 @@ export const RESERVED_SLUGS = new Set([
   "_vercel",
   "favicon.ico",
   "robots.txt",
+  "llm.txt",
+  "llms.txt",
   "sitemap.xml",
   "manifest.webmanifest",
   "icon",
@@ -20,6 +22,26 @@ export const RESERVED_SLUGS = new Set([
   "opengraph-image",
   "twitter-image",
 ]);
+
+/** Text resources have their own namespace; they cannot replace app routes or assets. */
+export function validateBotPageRoute(route: unknown): true | string {
+  if (typeof route !== "string" || !route)
+    return "Enter an address, for example /llms.txt.";
+  if (
+    route.length > 200 ||
+    !/^\/(?:\.well-known\/)?(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a-z0-9]+)*\.(?:txt|md)$/.test(
+      route,
+    )
+  ) {
+    return "Use an address like /llms.txt or /menu.md: start with /, use lowercase letters, numbers or hyphens, and end with .txt or .md. Leave out spaces and use no more than 200 characters.";
+  }
+  if (
+    route === "/robots.txt" ||
+    /^\/(?:api|studio|order|_next|_vercel)(?:\/|\.)/.test(route)
+  )
+    return "The website already manages this address. Choose a different one.";
+  return true;
+}
 
 /** Only generate new slugs with this function; do not rewrite existing URLs with it. */
 export function slugifyTitle(title: string): string {

@@ -65,6 +65,7 @@ const structure: StructureResolver = (S) =>
                     .documentId("settingsSeo")
                     .title("SEO"),
                 ),
+              S.documentTypeListItem("settingsLlms").title("Bot Pages"),
             ]),
         ),
 
