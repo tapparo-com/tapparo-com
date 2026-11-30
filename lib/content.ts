@@ -183,7 +183,12 @@ export type ContactSettings = {
   address?: string | null;
   mapUrl?: string | null;
 };
-export type PageLink = { _key: string; label: string; slug: string };
+export type PageLink = {
+  _key: string;
+  label: string;
+  slug: string;
+  isBotPage?: boolean;
+};
 export type SocialLink = { _id: string; label: string; url: string };
 export type NavigationSettings = {
   pageLinks?: PageLink[] | null;
@@ -200,6 +205,16 @@ export type SeoSettings = {
   titleTemplate?: string | null;
   metaTitle?: string | null;
   metaDescription?: string | null;
+};
+export type BotPage = {
+  _id: string;
+  _updatedAt?: string;
+  title?: string | null;
+  route?: string | null;
+  aliases?: string[] | null;
+  content?: string | null;
+  noIndex?: boolean | null;
+  includeInSitemap?: boolean | null;
 };
 
 /** Clearing a CMS array returns null; preserve authored order and omit blank phrases. */

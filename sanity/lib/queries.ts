@@ -5,6 +5,16 @@ import { contactFormFields } from "./contactQuery";
 const imageFields = /* groq */ `asset->{_id, url, metadata{lqip, dimensions}}, alt, crop, hotspot`;
 
 // --- Site Settings ---
+const botPageFields = /* groq */ `_id, _updatedAt, title, route, aliases, content, noIndex, includeInSitemap`;
+
+export const BOT_PAGE_QUERY = defineQuery(/* groq */ `
+  *[_type == "settingsLlms" && (route == $route || $route in aliases)][0...2]{${botPageFields}}
+`);
+
+export const BOT_PAGES_QUERY = defineQuery(/* groq */ `
+  *[_type == "settingsLlms"]{${botPageFields}}
+`);
+
 export const PAGE_INTRO_QUERY = defineQuery(/* groq */ `
   *[_id == "settingsPageIntro"][0]{
     enabled,
@@ -79,7 +89,9 @@ export const FOOTER_NAV_QUERY = defineQuery(/* groq */ `
     pageLinks[]{
       _key,
       label,
+      "isBotPage": page->_type == "settingsLlms",
       "slug": select(
+        page->_type == "settingsLlms" => select(defined(page->content) && page->content != "" => page->route),
         page->_type == "menuPage" => "menu",
         page->_type == "storiesPage" => "stories",
         lower(page->slug.current)

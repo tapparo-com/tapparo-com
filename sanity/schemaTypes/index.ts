@@ -17,7 +17,10 @@ import { legalPage } from "./legal-page";
 import { storiesPage } from "./stories-page";
 import { settingsPageIntro } from "./page-intro";
 
+import { botPage } from "@/sanity/schemaTypes/bot-page";
+
 export const schemaTypes = [
+  botPage,
   settingsBrand,
   settingsPageIntro,
   settingsContact,

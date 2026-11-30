@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { canonicalPublicPath } from "./lib/urls";
+import { canonicalPublicPath, validateBotPageRoute } from "@/lib/urls";
 
 export function middleware(request: NextRequest) {
+  if (validateBotPageRoute(request.nextUrl.pathname) === true) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = `/api/bot-pages${request.nextUrl.pathname}`;
+    return NextResponse.rewrite(destination);
+  }
   const pathname = canonicalPublicPath(request.nextUrl.pathname);
   if (pathname === request.nextUrl.pathname) return NextResponse.next();
 
@@ -15,5 +20,6 @@ export const config = {
   // Also guard these in canonicalPublicPath, including case/encoded variants.
   matcher: [
     "/((?!studio(?:/|$)|api(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|.*\\.).*)",
+    "/((?!studio(?:/|$)|api(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|robots\\.txt$).*\\.(?:txt|md))",
   ],
 };
