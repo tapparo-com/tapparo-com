@@ -476,7 +476,7 @@ export const sectionGallery = defineArrayMember({
   name: "sectionGallery",
   title: "Gallery",
   description:
-    "A sequence of image compositions, with an optional caption below the complete gallery. Edit images, order and crops; grouping, overlaps and scroll animation are set by the design. Images do not open a lightbox and do not autoplay.",
+    "A sequence of photos, with an optional photographer credit above the first image and a caption below the gallery. Edit images, order and crops; the website takes care of the layout and animation.",
   icon: PlayIcon,
   fields: [
     defineField({
@@ -504,6 +504,41 @@ export const sectionGallery = defineArrayMember({
                 "Describe the image for visitors who cannot see it. This is alternative text, not a visible caption.",
             }),
           ],
+        }),
+      ],
+    }),
+    defineField({
+      name: "photoCredit",
+      title: "Photo credit",
+      type: "array",
+      description:
+        "Optional credit above the first photo. Select the words you want to link and use the link button. Leave empty to hide the credit.",
+      of: [
+        defineArrayMember({
+          type: "block",
+          styles: [{ title: "Normal", value: "normal" }],
+          lists: [],
+          marks: {
+            decorators: [],
+            annotations: [
+              defineArrayMember({
+                name: "link",
+                title: "Link",
+                type: "object",
+                fields: [
+                  defineField({
+                    name: "href",
+                    title: "Web address",
+                    type: "url",
+                    description:
+                      "The website or profile this link should open.",
+                    validation: (rule) =>
+                      rule.required().uri({ scheme: ["http", "https"] }),
+                  }),
+                ],
+              }),
+            ],
+          },
         }),
       ],
     }),

@@ -28,6 +28,7 @@ type GalleryItem = {
   key: string;
   sourceWidth?: number;
   content: ReactNode;
+  attribution?: ReactNode;
 };
 const travel = [
   [0, -24],
@@ -58,6 +59,11 @@ function GalleryLayer({
         y: moving ? y : 0,
       }}
     >
+      {item.attribution && (
+        <figcaption className="mb-2 text-[16px] leading-[1.5] wrap-anywhere [&_a]:underline [&_a]:decoration-[1px] [&_a]:underline-offset-[0.15em] [&_a:focus-visible]:[outline:2px_solid_var(--color-accent)] [&_a:focus-visible]:outline-offset-[5px] [&_a:hover]:decoration-accent">
+          {item.attribution}
+        </figcaption>
+      )}
       <Reveal mask duration={0.9} delay={index * 0.08}>
         {item.content}
       </Reveal>

@@ -116,6 +116,7 @@ export async function SectionRenderer({
                 key={section._key}
                 images={section.images}
                 caption={section.caption}
+                photoCredit={section.photoCredit}
               />
             );
 

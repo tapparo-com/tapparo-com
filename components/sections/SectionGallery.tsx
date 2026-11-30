@@ -1,15 +1,25 @@
-import type { ContentImage } from "@/lib/content";
+import { PortableText, toPlainText } from "@portabletext/react";
+import type { ContentImage, TextBlock } from "@/lib/content";
 import { Reveal } from "@/components/ui/Reveal";
 import { GalleryScene } from "@/components/homepage/GalleryScene";
 import { SectionMedia } from "@/components/ui/SectionMedia";
+import { PortableTextLink } from "@/components/ui/PortableTextLink";
 
 type Props = {
   images?: (ContentImage & { _key: string })[] | null;
   caption?: string | null;
+  photoCredit?: TextBlock[] | null;
 };
-export function SectionGallery({ images, caption }: Props) {
+export function SectionGallery({ images, caption, photoCredit }: Props) {
   const selected = (images || []).filter((image) => image.asset);
   if (!selected.length && !caption) return null;
+  const attribution =
+    photoCredit?.length && toPlainText(photoCredit).trim() ? (
+      <PortableText
+        value={photoCredit}
+        components={{ marks: { link: PortableTextLink } }}
+      />
+    ) : null;
   // Repeat complete compositions without dropping or reordering owner-selected images.
   const scenes = Array.from(
     { length: Math.ceil(selected.length / 3) },
@@ -21,7 +31,7 @@ export function SectionGallery({ images, caption }: Props) {
       aria-label="Galerie"
       data-home-section="gallery"
     >
-      {scenes.map((scene) => (
+      {scenes.map((scene, sceneIndex) => (
         <GalleryScene
           key={scene[0]._key}
           items={scene.map((image, index) => {
@@ -34,6 +44,7 @@ export function SectionGallery({ images, caption }: Props) {
             return {
               key: image._key,
               sourceWidth: croppedWidth,
+              attribution: sceneIndex === 0 && index === 0 ? attribution : null,
               content: (
                 <SectionMedia
                   image={image}

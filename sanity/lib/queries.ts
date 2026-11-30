@@ -171,7 +171,8 @@ export const PAGE_BY_SLUG_QUERY = defineQuery(/* groq */ `
       },
       _type == "sectionGallery" => {
         images[defined(asset)]{ _key, ${imageFields} },
-        caption
+        caption,
+        photoCredit
       },
       _type == "sectionStories" => {
         heading,
